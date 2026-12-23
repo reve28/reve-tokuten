@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>実売集30件</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#0b0a08; --panel:#161310; --panel2:#1d1913; --line:#3a3122;
+--gold:#c9a45c; --gold2:#e8cf8f; --gold-dim:#8a7440;
+--text:#f2ead8; --muted:#b8ab90; --faint:#8d8168;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+padding-bottom:calc(2.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+background-image:radial-gradient(ellipse 90% 420px at 50% -80px,rgba(201,164,92,.16),transparent 70%);
+}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+
+/* ---------- header ---------- */
+header{padding:38px 0 8px;text-align:center}
+.kicker{letter-spacing:.42em;font-size:11px;color:var(--gold);font-weight:700;text-indent:.42em}
+h1{
+font-family:"Noto Serif JP",serif;font-weight:900;
+font-size:clamp(34px,8vw,56px);line-height:1.15;margin:14px 0 6px;color:var(--gold2);
+}
+.sub{color:var(--muted);font-size:14px;line-height:1.8;margin:0}
+.rule{width:120px;height:1px;margin:22px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent);position:relative}
+.rule::after{content:"◆";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:8px;color:var(--gold);background:var(--bg);padding:0 6px}
+
+/* ---------- summary ---------- */
+.summary{
+margin:26px 0 8px;border:1px solid var(--line);border-radius:16px;
+background:linear-gradient(180deg,var(--panel2),var(--panel));
+padding:22px 18px;text-align:center;
+}
+.summary .label{font-size:12px;letter-spacing:.28em;color:var(--muted);font-weight:700}
+.summary .total{
+font-family:"Noto Serif JP",serif;font-weight:900;color:var(--gold2);
+font-size:clamp(38px,9vw,58px);line-height:1.2;margin:4px 0 2px;
+font-variant-numeric:tabular-nums;
+}
+.summary .total small{font-size:.42em;font-weight:700}
+.summary .note{font-size:12px;color:var(--faint);margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.stat{border-top:1px solid var(--line);padding-top:12px}
+.stat .v{font-size:clamp(15px,4vw,20px);font-weight:900;color:var(--text);font-variant-numeric:tabular-nums}
+.stat .k{font-size:11px;color:var(--muted);margin-top:2px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+.howto{color:var(--muted);font-size:13px;line-height:1.9;margin:18px 2px 0}
+.howto b{color:var(--gold2)}
+
+/* ---------- controls ---------- */
+.controls{position:sticky;top:0;z-index:20;background:rgba(11,10,8,.94);backdrop-filter:blur(8px);
+padding:14px 0 12px;margin-top:10px;border-bottom:1px solid var(--line)}
+.row2{display:flex;gap:10px;flex-wrap:wrap}
+.sort select{
+width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);
+background:var(--panel);color:var(--text);font:inherit;font-size:14px;padding:10px 14px;
+}
+.sort{flex:1 1 180px}
+.count{font-size:12px;color:var(--faint);margin:10px 2px 0}
+.count b{color:var(--gold2)}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:20px;margin-top:16px;align-items:start}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr;gap:18px}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{
+border:1px solid var(--line);border-radius:16px;background:var(--panel);
+overflow:hidden;text-align:left;width:100%;padding:0;color:inherit;font:inherit;
+display:block;cursor:pointer;
+}
+.card:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card.open{border-color:var(--gold-dim)}
+
+/* 商品写真：加工せずそのまま大きく。SOLDだけ画面表示として重ねる */
+.photo{position:relative;display:block;width:100%;aspect-ratio:1/1;background:#201a12;overflow:hidden;container-type:inline-size}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.photo-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+color:var(--gold);font-family:"Noto Serif JP",serif;font-weight:900;font-size:40px}
+.photo .sold{position:absolute;left:0;top:0;z-index:2;width:38%;aspect-ratio:1/1;
+background:linear-gradient(to bottom right,#ff0211 50%,transparent 50.5%);
+color:#fff;pointer-events:none}
+.photo .sold span{position:absolute;left:-6%;top:26%;width:78%;text-align:center;
+transform:rotate(-45deg);transform-origin:center;
+font-size:28px;font-size:8.2cqw;font-weight:900;letter-spacing:.05em;line-height:1;
+text-shadow:0 1px 2px rgba(0,0,0,.18)}
+
+.card-body{padding:14px 16px 14px}
+.price-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sell-price{font-size:32px;font-weight:900;line-height:1.15;color:var(--text);
+font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.ship{font-size:13px;color:var(--muted)}
+.card-no{margin-left:auto;font-size:11px;color:var(--faint);letter-spacing:.1em;font-weight:700}
+.brand{font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700;margin-top:10px}
+.name{font-size:16px;font-weight:700;line-height:1.55;margin-top:2px}
+.numbers{
+display:grid;grid-template-columns:1fr 1.25fr .8fr;gap:8px;
+margin-top:14px;padding:12px 0 2px;border-top:1px dashed var(--line);
+}
+.numbers .cell{min-width:0}
+.numbers .cell + .cell{border-left:1px solid var(--line);padding-left:12px}
+.numbers .k{font-size:10.5px;color:var(--muted);letter-spacing:.08em}
+.numbers .v{font-size:16px;font-weight:900;color:var(--text);font-variant-numeric:tabular-nums;
+line-height:1.4;white-space:nowrap}
+.numbers .cell.profit .v{color:var(--gold2);font-size:18px}
+.chev-row{text-align:right;margin-top:8px}
+.chev{color:var(--gold);font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:380px){.sell-price{font-size:28px}.numbers .v{font-size:14.5px}.numbers .cell.profit .v{font-size:16px}.numbers .cell + .cell{padding-left:8px}}
+
+.detail{display:none;border-top:1px solid var(--line);background:var(--panel2);padding:16px}
+.card.open .detail{display:block}
+.src-line{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:13px;color:var(--muted)}
+.src-line .src-name{border:1px solid var(--gold-dim);color:var(--gold2);border-radius:999px;padding:3px 12px;font-weight:700;font-size:12.5px}
+.desc{margin:12px 0 0;font-size:13.5px;line-height:1.85;color:var(--text)}
+.desc .tag{color:var(--gold);font-weight:700;font-size:11px;letter-spacing:.14em;display:block;margin-bottom:3px}
+
+/* ---------- explainer sections ---------- */
+.explain{margin-top:48px}
+.sec-head{text-align:center;margin-bottom:20px}
+.sec-tag{
+display:inline-block;border:1px solid var(--gold-dim);color:var(--gold2);
+border-radius:999px;padding:4px 14px;font-size:11px;font-weight:700;letter-spacing:.18em;
+}
+.sec-head h2{
+font-family:"Noto Serif JP",serif;font-weight:900;color:var(--gold2);
+font-size:clamp(24px,6vw,34px);line-height:1.35;margin:14px 0 8px;
+}
+.sec-head p{color:var(--muted);font-size:13.5px;line-height:1.9;margin:0 auto;max-width:640px}
+.steps{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{
+border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px 18px;
+}
+.step .num{
+font-family:"Noto Serif JP",serif;font-weight:900;font-size:26px;color:var(--gold);
+line-height:1;
+}
+.step h3{font-size:16px;line-height:1.6;margin:12px 0 8px;color:var(--text)}
+.step p{font-size:13.5px;line-height:1.9;color:var(--muted);margin:0}
+.step p b{color:var(--gold2)}
+.explain .closing{
+margin-top:14px;border:1px solid var(--gold-dim);border-radius:14px;
+background:linear-gradient(180deg,var(--panel2),var(--panel));
+padding:20px 18px;text-align:center;
+}
+.explain .closing p{margin:0;font-size:14px;line-height:2;color:var(--text)}
+.explain .closing b{color:var(--gold2)}
+.vs{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.vs{grid-template-columns:1fr 1fr}}
+.vs-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px 18px}
+.vs-card.good{border-color:var(--gold-dim);background:linear-gradient(180deg,var(--panel2),var(--panel))}
+.vs-card h3{font-size:16px;margin:0 0 12px;line-height:1.6}
+.vs-card.bad h3{color:var(--muted)}
+.vs-card.good h3{color:var(--gold2)}
+.vs-card ul{margin:0;padding:0;list-style:none}
+.vs-card li{
+font-size:13.5px;line-height:1.85;color:var(--muted);
+padding:10px 0;border-top:1px dashed var(--line);
+}
+.vs-card li:first-child{border-top:none;padding-top:0}
+.vs-card li:last-child{padding-bottom:0}
+.vs-card li b{color:var(--text)}
+.vs-card.good li b{color:var(--gold2)}
+
+footer{margin-top:36px;border-top:1px solid var(--line);padding-top:20px;color:var(--faint);font-size:12px;line-height:1.9}
+footer b{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<div class="kicker">MERCARI 実売データ</div>
+<h1>実売集 30件</h1>
+<p class="sub">仕入れ値 数千円から、利益1万円超え。<br>実際にメルカリで売れた30件を、商品写真と数字でそのまま並べました。カードをタップすると詳細が開きます。<br>メインはスーツ・ジャケット・コート。得意なのは、こういう「着る物」の目利きです。</p>
+<div class="rule"></div>
+</header>
+
+<section class="summary" aria-label="30件の合計">
+<div class="label">30件 利益合計</div>
+<div class="total">397,656<small> 円</small></div>
+<p class="note">1件あたり平均 約13,255円</p>
+<div class="stats">
+<div class="stat"><div class="v">87,970円</div><div class="k">仕入れ合計</div></div>
+<div class="stat"><div class="v">565,723円</div><div class="k">売却合計</div></div>
+<div class="stat"><div class="v">70.3%</div><div class="k">平均利益率（利益÷売値）</div></div>
+<div class="stat"><div class="v">495〜5,950円</div><div class="k">仕入れ値の幅</div></div>
+</div>
+</section>
+
+<p class="howto">利益順・利益率順などに並べ替えられます。<b>カードをタップ</b>すると、仕入れ場所や一言メモなどの詳細が開きます。</p>
+
+<div class="controls">
+<div class="row2">
+<div class="sort">
+<select id="sort" aria-label="並び替え">
+<option value="profit">利益額が高い順</option>
+<option value="rate">利益率が高い順</option>
+<option value="buyAsc">仕入れ値が安い順</option>
+<option value="sellDesc">売値が高い順</option>
+</select>
+</div>
+</div>
+<p class="count" id="count"></p>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<section class="explain" aria-labelledby="why-title">
+<div class="sec-head">
+<span class="sec-tag">初心者向け</span>
+<h2 id="why-title">なぜ利益が出るのか</h2>
+<p>「安く買って高く売る」だけ聞くと、たまたま運が良かったように見えるかもしれません。実際は、買う場所と売る場所のあいだに、ちゃんと仕組みがあります。</p>
+</div>
+<div class="steps">
+<article class="step">
+<div class="num">01</div>
+<h3>ヤフオク等では、安く落ちる物がある</h3>
+<p>大手の買取業者は、毎日大量の商品を買い取っています。1点ずつ写真を撮ってメルカリに出品し、コメントにも対応するのは手間がかかりすぎます。そこで<b>ヤフオクなどでまとめて捌く</b>ことが多く、その分、相場より安く落札できる物が出てきます。</p>
+</article>
+<article class="step">
+<div class="num">02</div>
+<h3>店舗では、値付けの抜け漏れが出る</h3>
+<p>セカンドストリートやトレジャーファクトリーなどのリサイクルショップも、扱う商品数が膨大です。値付けはマニュアルとスタッフの判断で行われるため、<b>ブランド名の表記漏れや、知られていないブランドの見落とし</b>がどうしても起きます。価値のある物が、安い値札のまま店頭に並ぶことがあるのです。</p>
+</article>
+<article class="step">
+<div class="num">03</div>
+<h3>眠っている価値を、欲しい人に届ける</h3>
+<p>中古物販でやっているのは、その<b>「価値を見落とされて眠っている物」</b>を見つけて、メルカリを通じて全国の欲しい人に届けることです。その店に行かなければ買えなかった物が、探していた人の手に渡る。利益は、その仲介と目利きへの対価です。</p>
+</article>
+</div>
+<div class="closing">
+<p>つまり利益の源泉は、<b>知識と手間</b>です。<br>相場を知っている人が、安く置かれた物を見つけ、欲しい人がいる場所へ運ぶ。それがこの30件の裏側です。</p>
+</div>
+</section>
+
+<section class="explain" aria-labelledby="diff-title">
+<div class="sec-head">
+<span class="sec-tag">大事な線引き</span>
+<h2 id="diff-title">悪徳転売との違い</h2>
+<p>「転売」と聞くと悪いイメージを持つ人も多いと思います。でも、限定品の買い占めと中古物販は、やっていることがまったく違います。</p>
+</div>
+<div class="vs">
+<article class="vs-card bad">
+<h3>悪徳転売</h3>
+<ul>
+<li><b>買う物：</b>限定スニーカーや人気チケットなど、欲しい人が並んでいる新品・限定品</li>
+<li><b>やり方：</b>抽選や注文を大量に仕掛けて買い占め、一時的な品薄で値段を吊り上げる</li>
+<li><b>困る人：</b>本当に欲しかった人が、定価で買えなくなる</li>
+</ul>
+</article>
+<article class="vs-card good">
+<h3>中古物販（せどり）</h3>
+<ul>
+<li><b>買う物：</b>誰でも買える状態で店頭やオークションに置かれている中古品</li>
+<li><b>やり方：</b>価値を見落とされた物を見つけ、クリーニングや採寸をして、欲しい人へ届ける</li>
+<li><b>困る人：</b>いません。売った店も、買った人も、どちらも納得の取引です</li>
+</ul>
+</article>
+</div>
+<div class="closing">
+<p>安く仕入れて利益を乗せて売るのは、コンビニやスーパー、リサイクルショップも同じ商売です。<br>誰かの購入機会を奪うのではなく、<b>眠っていた物に、もう一度行き先を作る仕事</b>。だからこそ、誇りを持って続けられます。</p>
+</div>
+</section>
+
+<footer>
+<p><b>数字の出し方</b>：利益は「売却額 − メルカリ手数料10% − 諸経費（送料などの実額）− 仕入れ値」で計算した実利益です。利益率は「利益 ÷ 売値」です。</p>
+<p>掲載しているのは過去の実売記録です。同じ商品が同じ価格で売れることを保証するものではありません。相場は時期や状態で変わるので、仕入れ前には必ず売り切れ実績を確認してください。</p>
+</footer>
+
+</div>
+
+<script>
+var ITEMS = [
+{buy:2480,sell:21000,profit:15570,img:"01",cat:"スーツ",brand:"LANVIN",name:"ランバン ダブルスーツ",date:"2026/10/27",src:"業者オークション",memo:"カシミヤ混ウール、金銀ボタンと総柄裏地の希少グリーン",full:"ランバン ダブルスーツ カシミヤ混ウール 金銀ボタン 総柄裏地 希少グリーン"},
+{buy:5900,sell:24480,profit:15282,img:"02",cat:"スーツ",brand:"GIORGIO ARMANI",name:"ジョルジオ アルマーニ ダブルスーツ",date:"2026/02/10",src:"エコリング実店舗",memo:"ヴィンテージのカーキグレーダブル、希少カラー",full:"トレンド◇ヴィンテージ ジョルジオアルマーニ ダブル スーツ カーキグレー 希少"},
+{buy:4140,sell:22000,profit:14810,img:"03",cat:"スーツ",brand:"Yves Saint Laurent",name:"イヴ・サンローラン ダブルスーツ",date:"2026/10/10",src:"ヤフオク",memo:"ビスポーク仕様、グリーンのサキソニー生地",full:"イヴサンローラン ヴィンテージ ビスポーク グリーン サキソニー ダブルスーツ"},
+{buy:2705,sell:20000,profit:14445,img:"04",cat:"ジャケット",brand:"HUGO BOSS",name:"ヒューゴボス ミリタリースモック",date:"2026/11/01",src:"ヤフオク",memo:"伊製ピュアリネンのミリタリースモック、LAMPOジップ",full:"希少OLD◎HUGO BOSS MARE 伊製 ピュアリネン ミリタリースモック フーデッドジャケット LAMPO ネイビー 50 XL相当 オールドボス 麻100 レア"},
+{buy:1960,sell:18800,profit:14110,img:"05",cat:"スーツ",brand:"S.T. Dupont",name:"S.T.デュポン タキシード",date:"2025/04/04",src:"トレジャーファクトリー",memo:"XLサイズのタキシードセットアップ",full:"S.T.デュポン タキシード セットアップ XL"},
+{buy:1910,sell:17600,profit:13930,img:"16",cat:"スーツ",brand:"LONNER × Zegna",name:"ロンナー×ゼニア ダブルスーツ",date:"2025/08/05",src:"ヤフオク",memo:"近年タグ、濃紺ストライプのダブルブレスト",full:"【美品】LONNER×ゼニア(近年タグ) 濃紺 ST柄 ダブルブレスト スーツ"},
+{buy:4290,sell:21000,profit:13880,img:"06",cat:"ジャケット",brand:"Burberrys",name:"バーバリー 紺ブレ",date:"2026/03/08",src:"セカンドストリート",memo:"英国製、ダブルの紺ブレ",full:"Burberrys 英国製 紺ブレ ダブルジャケット ネイビー 46 バーバリー"},
+{buy:3410,sell:19500,profit:13775,img:"14",cat:"バッグ",brand:"Lugard",name:"ラガード ダレスバッグ",date:"2026/11/19",src:"ヤフオク",memo:"G3アンティークレザー、日本製本革ダレス",full:"美品 ラガード G3 アンティークレザー ダレスバッグ 日本製 本革 ブラウン"},
+{buy:1430,sell:17800,profit:13740,img:"07",cat:"バッグ",brand:"COACH",name:"オールドコーチ レザーバッグ",date:"2026/09/08",src:"セカンドストリート",memo:"マディソン コプリー、2wayレザーバッグ",full:"オールドコーチ 4414 マディソン コプリー 2wayレザーバッグ COACH"},
+{buy:3428,sell:20000,profit:13722,img:"08",cat:"ジャケット",brand:"CELINE",name:"オールド セリーヌ テーラードジャケット",date:"2026/03/21",src:"ヤフオク",memo:"イタリア製、ダブルのテーラードジャケット",full:"オールド セリーヌ CELINE ダブル テーラードジャケット 48 イタリア製"},
+{buy:1554,sell:17900,profit:13706,img:"09",cat:"スーツ",brand:"Zegna生地",name:"ゼニア生地 ダブルスーツ",date:"2025/10/27",src:"ヤフオク",memo:"ゼニア生地、グリーン系のダブルセットアップ",full:"ヴィンテージ ゼニア生地 グリーン系 ダブル セットアップスーツ M-L相当"},
+{buy:5000,sell:21000,profit:13690,img:"17",cat:"その他",brand:"Dominique France",name:"ドミニクフランス ネクタイ",date:"2026/09/05",src:"ヤフオク",memo:"最高級アールドゥソワ、音楽柄刺繍のボルドー",full:"【最高級アールドゥソワ】ドミニクフランス 音楽柄 刺繍 ネクタイ ボルドー"},
+{buy:3428,sell:19333,profit:13622,img:"15",cat:"スーツ",brand:"KENZO PARIS",name:"ケンゾー ダブルスーツ",date:"2026/03/19",src:"ヤフオク",memo:"ヴィンテージ、グレージュのダブルセットアップ",full:"KENZO PARIS ヴィンテージ ダブル セットアップ スーツ グレージュ"},
+{buy:1655,sell:17800,profit:13515,img:"10",cat:"スーツ",brand:"LANVIN PARIS",name:"ランバン ダブルスーツ",date:"2026/06/28",src:"ヤフオク",memo:"春夏向けリネンライク、グレージュ",full:"LANVIN PARIS ダブルスーツ L相当 春夏 リネンライク グレージュ"},
+{buy:4270,sell:20500,profit:13450,img:"11",cat:"スーツ",brand:"Christian Dior",name:"クリスチャン ディオール ダブルスーツ",date:"2026/02/23",src:"ヤフオク",memo:"ヴィンテージ、トレンドのグリーン系ダブル",full:"Christian Dior ヴィンテージ ダブルスーツ トレンド グリーン系"},
+{buy:2670,sell:18700,profit:13310,img:"13",cat:"スーツ",brand:"BEAMS F",name:"ビームスF スーツ",date:"2025/04/07",src:"キングファミリー",memo:"BEAMS Fの定番スーツ",full:"BEAMS F ビームスエフ スーツ"},
+{buy:715,sell:16100,profit:12925,img:"19",cat:"コート",brand:"Aquascutum",name:"アクアスキュータム カシミヤコート",date:"2025/01/29",src:"セカンドストリート",memo:"レディース、カシミヤのベルテッドコート",full:"アクアスキュータム レディース カシミヤ ベルテッドコート"},
+{buy:2402,sell:17800,profit:12868,img:"21",cat:"ジャケット",brand:"Zegna TRAVELLER",name:"ゼニア テーラードジャケット",date:"2026/06/08",src:"ヤフオク",memo:"ウールシルク、ボルドーチェックのジャケット",full:"ゼニア TRAVELLER ウールシルク テーラードジャケット ボルドーチェック"},
+{buy:4729,sell:21000,profit:12771,img:"12",cat:"スーツ",brand:"Zegna トロフェオ",name:"ゼニア トロフェオ オーダースーツ",date:"2025/05/18",src:"ヤフオク",memo:"ゼニア トロフェオ生地のオーダー、ソラーロボルドー裏地",full:"カスタムオーダースーツ│イタリア名門ゼニア トロフェオ カシミヤ│ソラーロボルドー ペイズリー│チャコール ST柄│セットアップ 2XL相当"},
+{buy:4000,sell:19800,profit:12770,img:"18",cat:"バッグ",brand:"Castelbajac",name:"カステルバジャック ダレスバッグ",date:"2026/02/24",src:"トレジャーファクトリー",memo:"日本製本革、ブラックの大容量ダレスバッグ",full:"日本製 本革 ダレスバッグ ブラック ドクターバッグ 大容量 カステルバジャック"},
+{buy:5950,sell:21800,profit:12620,img:"20",cat:"コート",brand:"GIVENCHY",name:"ジバンシィ ロングコート",date:"2026/01/20",src:"キングファミリー",memo:"高級素材混紡、グレージュのベルテッドロングコート",full:"GIVENCHY 高級素材混紡 グレージュ ベルテッド ロングコート レディース"},
+{buy:928,sell:15980,profit:12604,img:"22",cat:"コート",brand:"ピュアカシミヤ",name:"カシミヤ100% ロングコート",date:"2026/09/22",src:"業者オークション",memo:"デッドストック、ピュアカシミヤ100%ロングコート",full:"定価20万 デッドストック ピュアカシミヤ100% ロングコート ブラック M"},
+{buy:2750,sell:18000,profit:12600,img:"23",cat:"スーツ",brand:"dunhill",name:"ダンヒル ダブルスーツ",date:"2026/03/28",src:"オフハウス",memo:"オーダー仕様、チャコールのヴィンテージダブル",full:"dunhill オーダー ダブルスーツ チャコール ヴィンテージ セットアップ"},
+{buy:1197,sell:15850,profit:12518,img:"25",cat:"スーツ",brand:"Burberry London",name:"バーバリーロンドン スーツ",date:"2026/10/24",src:"ヤフオク",memo:"微起毛サキソニー、グレンチェックのスーツ",full:"バーバリーロンドン 微起毛サキソニー グレンチェック スーツ A6 L相当"},
+{buy:1210,sell:15980,profit:12442,img:"24",cat:"コート",brand:"HOLLAND & SHERRY",name:"ホーランド＆シェリー カシミヤコート",date:"2026/11/21",src:"ヤフオク",memo:"英国ホーランド＆シェリー生地、カシミヤ100%ステンカラー",full:"贅を極めたカシミヤ100%!!◎HOLLAND&SHERRY 名門英国生地 ビスポーク ブラック ステンカラーコート メンズ L-XL相当 秋冬極暖 至福の手触り"},
+{buy:2774,sell:17500,profit:12246,img:"27",cat:"スーツ",brand:"Yves Saint Laurent",name:"イヴ・サンローラン ダブルスーツ",date:"2025/09/17",src:"ヤフオク",memo:"ビスポーク仕様のヴィンテージダブルセットアップ",full:"イヴサンローラン ビスポーク ヴィンテージ ダブル セットアップ スーツ L相当"},
+{buy:3000,sell:17800,profit:12170,img:"26",cat:"スーツ",brand:"カノニコ生地",name:"カノニコ ブラックウォッチ ダブルスーツ",date:"2026/02/09",src:"トレジャーファクトリー",memo:"カノニコ生地、ブラックウォッチのダブルスーツ",full:"グローバルスタイル KAISER カノニコ ブラックウォッチ ダブルスーツ"},
+{buy:495,sell:14700,profit:11885,img:"28",cat:"スーツ",brand:"メンズティノラス",name:"メンズティノラス ダブルスーツ",date:"",src:"セカンドストリート",memo:"495円仕入れのダブルスーツ",full:"メンズティノラス ダブルスーツ"},
+{buy:2090,sell:16000,profit:11460,img:"30",cat:"コート",brand:"BURBERRY LONDON",name:"バーバリーロンドン アンゴラ混ベルテッドコート",date:"",src:"",memo:"アンゴラ混、ノバチェック裏地のベルテッドコート",full:"BURBERRY バーバリーロンドン アンゴラ混 ベルテッドコート 黒 38"},
+{buy:5500,sell:20000,profit:11220,img:"29",cat:"コート",brand:"ポールスミス コレクション",name:"ポールスミス ダブルPコート",date:"",src:"トレジャーファクトリー",memo:"ウールカシミヤ、ネイビーのダブルPコート",full:"【美品】ポールスミス コレクション ウールカシミヤ ネイビー ダブルPコート L"}
+];
+
+var state = {sort:"profit"};
+var yen = function(n){ return n.toLocaleString("ja-JP") + "円";};
+var rate = function(it){ return it.profit / it.sell * 100;};
+
+document.getElementById("sort").addEventListener("change", function(e){ state.sort = e.target.value; render();});
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function render(){
+var list = ITEMS.map(function(it,i){ it._no = i+1; return it;});
+var s = state.sort;
+list.sort(function(a,b){
+if(s==="rate") return rate(b)-rate(a);
+if(s==="buyAsc") return a.buy-b.buy;
+if(s==="sellDesc") return b.sell-a.sell;
+return b.profit-a.profit;
+});
+
+var sum = list.reduce(function(t,it){ return t+it.profit;},0);
+document.getElementById("count").innerHTML =
+"<b>" + list.length + "件</b> 表示中 ／ 利益合計 <b>" + yen(sum) + "</b>";
+
+document.getElementById("grid").innerHTML = list.map(function(it){
+var r = rate(it).toFixed(1);
+var no = (it._no < 10 ? "0" : "") + it._no;
+var photo = '<span class="photo">' +
+'<span class="photo-fallback" aria-hidden="true">◆</span>' +
+'<img src="assets/items/' + (it.img || no) + '.jpg" alt="' + esc(it.name) + 'の商品写真" loading="lazy" decoding="async" onerror="this.remove()">' +
+'<span class="sold" aria-hidden="true"><span>SOLD</span></span></span>';
+var detail = '<div class="detail">' +
+(it.src ? '<p class="src-line">仕入れ場所 <span class="src-name">' + esc(it.src) + '</span></p>' : '') +
+'<p class="desc"><span class="tag">一言メモ</span>' + esc(it.memo) + '</p>' +
+'</div>';
+return '<article class="card" tabindex="0" role="button" aria-expanded="false" aria-label="' + esc(it.name) + '、売却額' + yen(it.sell) + '、利益' + yen(it.profit) + '。詳細を開く">' +
+photo +
+'<div class="card-body">' +
+'<div class="price-row"><span class="sell-price">¥' + it.sell.toLocaleString("ja-JP") + '</span>' +
+'<span class="ship">送料込み</span>' +
+'<span class="card-no">No.' + no + '</span></div>' +
+'<div class="brand">' + esc(it.brand) + '</div>' +
+'<div class="name">' + esc(it.name) + '</div>' +
+'<div class="numbers">' +
+'<div class="cell"><div class="k">仕入れ値</div><div class="v">' + yen(it.buy) + '</div></div>' +
+'<div class="cell profit"><div class="k">利益</div><div class="v">+' + yen(it.profit) + '</div></div>' +
+'<div class="cell"><div class="k">利益率</div><div class="v">' + r + '%</div></div>' +
+'</div>' +
+'<div class="chev-row"><span class="chev">仕入れ場所・メモ ▾</span></div>' +
+'</div>' +
+detail + '</article>';
+}).join("");
+
+}
+
+function toggleCard(card){
+var open = card.classList.toggle("open");
+card.setAttribute("aria-expanded", open ? "true" : "false");
+var chev = card.querySelector(".chev");
+if(chev) chev.textContent = open ? "閉じる ▴" : "仕入れ場所・メモ ▾";
+}
+var gridEl = document.getElementById("grid");
+gridEl.addEventListener("click", function(e){
+var card = e.target.closest(".card");
+if(card) toggleCard(card);
+});
+gridEl.addEventListener("keydown", function(e){
+if(e.key !== "Enter" && e.key !== " ") return;
+var card = e.target.closest(".card");
+if(card){ e.preventDefault(); toggleCard(card); }
+});
+render();
+</script>
+</body>
+</html>
